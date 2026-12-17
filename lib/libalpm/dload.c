@@ -56,7 +56,7 @@
 
 static const char *get_filename(const char *url)
 {
-	char *filename = strrchr(url, '/');
+	const char *filename = strrchr(url, '/');
 	if(filename != NULL) {
 		return filename + 1;
 	}
@@ -307,7 +307,7 @@ static int dload_progress_cb(void *file, curl_off_t dltotal, curl_off_t dlnow,
 static int curl_gethost(const char *url, char *buffer, size_t buf_len)
 {
 	size_t hostlen;
-	char *p, *q;
+	const char *p, *q;
 
 	if(strncmp(url, "file://", 7) == 0) {
 		p = _("disk");
@@ -615,14 +615,14 @@ static int curl_check_finished_download(alpm_handle_t *handle, CURLM *curlm, CUR
 		struct dload_payload *sig = NULL;
 		char *url = payload->fileurl;
 		char *_effective_filename;
-		const char *effective_filename;
+		char *effective_filename;
 		char *query;
 		const char *dbext = alpm_option_get_dbext(handle);
 		const char* realname = payload->destfile_name ? payload->destfile_name : payload->tempfile_name;
 		int len;
 
 		STRDUP(_effective_filename, effective_url, GOTO_ERR(handle, ALPM_ERR_MEMORY, cleanup));
-		effective_filename = get_filename(_effective_filename);
+		effective_filename = (char*)get_filename(_effective_filename);
 		query = strrchr(effective_filename, '?');
 
 		if(query) {
